@@ -1,26 +1,13 @@
-WARNING: Failed: 0001.txt - The remote server returned an error: (400) Bad Request. {"error":{"code":"0x80048d19","message":"Error identified in Payload provided by
- the user for Entity :'annotations', For more information on this error please follow this help link https://go.microsoft.com/fwlink/?linkid=2195293  ---->  
-InnerException : Microsoft.OData.ODataException: An undeclared property 'objectid_cr9da_fsn_screenings' which only has property annotations in the payload but no 
-property value was found in the payload. In OData, only declared navigation properties and declared named streams can be represented as properties without 
-values.\r\n   at Microsoft.OData.JsonLight.ODataJsonLightResourceDeserializer.ReadUndeclaredProperty(IODataJsonLightReaderResourceState resourceState, String 
-propertyName, Boolean propertyWithValue)\r\n   at 
-Microsoft.OData.JsonLight.ODataJsonLightResourceDeserializer.ReadPropertyWithoutValue(IODataJsonLightReaderResourceState resourceState, String propertyName)\r\n   
-at Microsoft.OData.JsonLight.ODataJsonLightResourceDeserializer.c__DisplayClass9_0.b__0(PropertyParsingResult propertyParsingResult, String propertyName)\r\n   at 
-Microsoft.OData.JsonLight.ODataJsonLightDeserializer.ProcessProperty(PropertyAndAnnotationCollector propertyAndAnnotationCollector, Func`2 
-readPropertyAnnotationValue, Action`2 handleProperty)\r\n   at 
-Microsoft.OData.JsonLight.ODataJsonLightResourceDeserializer.ReadResourceContent(IODataJsonLightReaderResourceState resourceState)\r\n   at 
-Microsoft.OData.JsonLight.ODataJsonLightReader.StartReadingResource()\r\n   at 
-Microsoft.OData.JsonLight.ODataJsonLightReader.ReadResourceSetItemStart(PropertyAndAnnotationCollector propertyAndAnnotationCollector, SelectedPropertiesNode 
-selectedProperties)\r\n   at Microsoft.OData.JsonLight.ODataJsonLightReader.ReadAtStartImplementationSynchronously(PropertyAndAnnotationCollector 
-propertyAndAnnotationCollector)\r\n   at Microsoft.OData.ODataReaderCore.ReadImplementation()\r\n   at Microsoft.OData.ODataReaderCore.InterceptException[T](Func`1 
-action)\r\n   at Microsoft.AspNet.OData.Formatter.Deserialization.ODataReaderExtensions.ReadResourceOrResourceSet(ODataReader reader)\r\n   at 
-Microsoft.Crm.Extensibility.CrmODataEntityDeserializer.Read(ODataMessageReader messageReader, Type type, ODataDeserializerContext readContext)\r\n   at 
-Microsoft.AspNet.OData.Formatter.ODataInputFormatterHelper.ReadFromStream(Type type, Object defaultValue, IEdmModel model, ODataVersion version, Uri baseAddress, 
-IWebApiRequestMessage internalRequest, Func`1 getODataRequestMessage, Func`2 getEdmTypeDeserializer, Func`2 getODataPayloadDeserializer, Func`1 
-getODataDeserializerContext, Action`1 registerForDisposeAction, Action`1 logErrorAction)."}}
-WARNING: Failed: 0002.txt - The remote server returned an error: (400) Bad Request. {"error":{"code":"0x80048d19","message":"Error identified in Payload provided by
- the user for Entity :'annotations', For more information on this error please follow this help link https://go.microsoft.com/fwlink/?linkid=2195293  ---->  
-InnerException : Microsoft.OData.ODataException: An undeclared property 'objectid_cr9da_fsn_screenings' which only has property annotations in the payload but no 
-property value was found in the payload. In OData, only declared navigation properties and declared named streams can be represented as properties without 
-values.\r\n   at Microsoft.OData.JsonLight.ODataJsonLightResourceDeserializer.ReadUndeclaredProperty(IODataJsonLightReaderResourceState resourceState, String 
-propertyName, Boolean propertyWithValue)\r\n   at 
+
+Authenticated successfully.
+C:\Users\C1CXF05\Documents\JMeter_Auth_Automation\add-Documents.ps1 : Notes are not linked to table 'cr9da_fsn_screeningses'. Tables notes can attach to: 
+knowledgearticle, channelaccessprofile, channelaccessprofilerule, knowledgebaserecord, mailbox, phonecall, contact, socialactivity, sla, calendar, email, task, 
+convertrule, emailserverprofile, account, recurringappointmentmaster, routingrule, letter, fax, channelaccessprofileruleitem, workflow, routingruleitem, 
+appointment, goal, kbarticle, sharepointdocument, duplicaterule, msdyn_aimodel, msdyn_aifptrainingdocument, msdyn_aiodimage, msdyn_flow_approval, chat, msfp_alert, 
+msfp_question, msfp_surveyinvite, msfp_surveyresponse, adx_invitation, adx_inviteredemption, adx_portalcomment, mspcat_catalogsubmissionfiles, approvalprocess, 
+approvalstageapproval. Check -EntityLogicalName, and that Notes are enabled on the screening table.
+At line:1 char:1
++ .\add-Documents.ps1 -ScreeningId "984df164-faef-f111-84e9-001dd811716 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException,add-Documents.ps1
