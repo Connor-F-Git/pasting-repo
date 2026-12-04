@@ -1,19 +1,17 @@
-# Uploads local files using the Power App's captured document-upload flow.
+# Uploads local files to a screening using the DEV Power App's document-upload flow.
 #
 # Example:
-# .\Add-Documents-to-Screening.ps1 -HarPath .\upload_File.har `
-#     -ScreeningId '00000000-0000-0000-0000-000000000000' `
+# .\Add-Documents-to-Screening.ps1 -ScreeningId '00000000-0000-0000-0000-000000000000' `
 #     -District 'Philadelphia' -FilePath .\0001.txt, .\0002.txt
+# .\Add-Documents-to-Screening.ps1 -ScreeningId '00000000-0000-0000-0000-000000000000' `
+#     -District 'Philadelphia' -FolderPath C:\Documents\Files
 #
-# The HAR must contain a successful upload request from the target environment.
-# If its authentication headers were omitted or have expired, supply current
-# authentication headers with -AuthenticationHeaders; do not put them in this file.
+# FilePath also accepts wildcards. FolderPath uploads files directly in that folder.
+# If authentication is required, supply current Authorization or Cookie headers
+# with -AuthenticationHeaders; do not put credentials in this file.
 
-[CmdletBinding(SupportsShouldProcess)]
+[CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Files')]
 param(
-    [Parameter(Mandatory)]
-    [string]$HarPath,
-
     [Parameter(Mandatory)]
     [guid]$ScreeningId,
 
@@ -21,9 +19,13 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$District,
 
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'Files')]
     [ValidateNotNullOrEmpty()]
     [string[]]$FilePath,
+
+    [Parameter(Mandatory, ParameterSetName = 'Folder')]
+    [ValidateNotNullOrEmpty()]
+    [string]$FolderPath,
 
     [hashtable]$AuthenticationHeaders = @{}
 )
@@ -37,61 +39,49 @@ if ([string]::IsNullOrWhiteSpace($District)) {
     throw 'District must not be blank.'
 }
 
-$files = foreach ($path in $FilePath) {
-    $item = Get-Item -LiteralPath $path -ErrorAction Stop
-    if ($item.PSIsContainer) {
-        throw "'$path' is not a file."
+$files = @(
+    if ($PSCmdlet.ParameterSetName -eq 'Folder') {
+        $folder = Get-Item -LiteralPath $FolderPath -ErrorAction Stop
+        if (-not $folder.PSIsContainer) {
+            throw "'$FolderPath' is not a folder."
+        }
+        Get-ChildItem -LiteralPath $folder.FullName -File -ErrorAction Stop
     }
-    $item
+    else {
+        foreach ($path in $FilePath) {
+            $items = @(Get-Item -Path $path -ErrorAction Stop)
+            if ($items.Count -eq 0) {
+                throw "No files match '$path'."
+            }
+            foreach ($item in $items) {
+                if ($item.PSIsContainer) {
+                    throw "'$($item.FullName)' is not a file; use -FolderPath to upload a folder."
+                }
+                $item
+            }
+        }
+    }
+)
+if ($files.Count -eq 0) {
+    throw 'No files to upload.'
 }
 $duplicates = @($files | Group-Object Name | Where-Object Count -gt 1)
 if ($duplicates.Count -gt 0) {
     throw "File names must be unique: $(($duplicates.Name) -join ', ')."
 }
 
-$har = Get-Content -LiteralPath $HarPath -Raw -ErrorAction Stop | ConvertFrom-Json
-$matches = @(
-    foreach ($entry in $har.log.entries) {
-        if ($entry.request.method -ne 'POST' -or $entry.response.status -ne 200) { continue }
-        $uri = $null
-        if (-not [uri]::TryCreate($entry.request.url, [UriKind]::Absolute, [ref]$uri)) { continue }
-        if ($uri.Scheme -ne 'https' -or $uri.Host -ne 'power-apis-usgov001-public.azure-apihub.us' -or $uri.AbsolutePath -ne '/invoke') { continue }
-        if ([string]::IsNullOrWhiteSpace($entry.request.postData.text)) { continue }
-        try {
-            $body = $entry.request.postData.text | ConvertFrom-Json -ErrorAction Stop
-        }
-        catch {
-            continue
-        }
-        if ($null -ne $body.file -and
-            $null -ne $body.file.PSObject.Properties['name'] -and
-            $null -ne $body.file.PSObject.Properties['contentBytes'] -and
-            $null -ne $body.PSObject.Properties['text'] -and
-            $null -ne $body.PSObject.Properties['text_1']) {
-            $entry
-        }
-    }
-)
-if ($matches.Count -ne 1) {
-    throw "Expected one successful document-upload request in the HAR; found $($matches.Count)."
-}
-
-$request = $matches[0].request
-$headers = @{}
-$allowedHeaders = @(
-    'authorization', 'cookie', 'origin', 'referer',
-    'x-ms-client-app-id', 'x-ms-client-environment-id', 'x-ms-client-object-id',
-    'x-ms-client-session-id', 'x-ms-client-tenant-id', 'x-ms-licensecategorization',
-    'x-ms-licensecontext', 'x-ms-request-method', 'x-ms-request-url', 'x-ms-user-agent'
-)
-foreach ($header in $request.headers) {
-    if ($header.name -in $allowedHeaders) {
-        $headers[$header.name] = $header.value
-    }
-}
-if ($headers['x-ms-request-method'] -ne 'POST' -or
-    $headers['x-ms-request-url'] -notmatch '^/apim/logicflows/[^/?]+/triggers/manual/run\?api-version=[^&]+$') {
-    throw 'The captured upload flow request is missing its expected target or method.'
+$requestUri = 'https://power-apis-usgov001-public.azure-apihub.us/invoke'
+$headers = @{
+    'origin'                     = 'https://apps.gov.powerapps.us'
+    'x-ms-client-app-id'         = '/providers/Microsoft.PowerApps/apps/c47bba89-620f-4843-a366-67d61f496077'
+    'x-ms-client-environment-id' = '/providers/Microsoft.PowerApps/environments/cd41fbce-ad08-eda4-a992-1fe9de5a00f5'
+    'x-ms-client-tenant-id'      = 'b397c653-5b19-463f-b9fc-af658ded9128'
+    'x-ms-client-session-id'     = [guid]::NewGuid().ToString()
+    'x-ms-licensecategorization' = 'PREMIUM40K'
+    'x-ms-licensecontext'        = 'POWERAPPS'
+    'x-ms-request-method'        = 'POST'
+    'x-ms-request-url'           = '/apim/logicflows/c9c926dde411767c065523d85bcded3e-16a8771901c492b0/triggers/manual/run?api-version=2015-02-01-preview'
+    'x-ms-user-agent'            = 'PowerApps/3.26112.11 (Web Player; AppName=c47bba89-620f-4843-a366-67d61f496077)'
 }
 foreach ($name in $AuthenticationHeaders.Keys) {
     if ($name -notin @('Authorization', 'Cookie')) {
@@ -100,7 +90,7 @@ foreach ($name in $AuthenticationHeaders.Keys) {
     $headers[$name] = $AuthenticationHeaders[$name]
 }
 if (-not $headers['Authorization'] -and -not $headers['Cookie']) {
-    Write-Warning 'The capture has no authentication headers. If the request is rejected, provide current headers with -AuthenticationHeaders.'
+    Write-Warning 'No authentication headers supplied. If the request is rejected, provide current headers with -AuthenticationHeaders.'
 }
 
 foreach ($file in $files) {
@@ -117,7 +107,7 @@ foreach ($file in $files) {
 
         $headers['x-ms-client-request-id'] = [guid]::NewGuid().ToString()
         try {
-            Invoke-RestMethod -Method Post -Uri $request.url -Headers $headers `
+            Invoke-RestMethod -Method Post -Uri $requestUri -Headers $headers `
                 -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($body)) `
                 -ErrorAction Stop | Out-Null
         }
