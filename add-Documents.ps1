@@ -165,7 +165,14 @@ foreach ($file in $approvedFiles) {
             -ErrorAction Stop | Out-Null
     }
     catch {
-        throw "Upload request failed for '$($file.FullName)': $($_.Exception.Message)"
+        $message = "Upload request failed for '$($file.FullName)': $($_.Exception.Message)"
+        if (-not [string]::IsNullOrWhiteSpace($_.ErrorDetails.Message)) {
+            $message += "`nServer response: $($_.ErrorDetails.Message)"
+        }
+        else {
+            $message += "`nNo server response details were provided."
+        }
+        throw $message
     }
     Write-Host "Upload request completed: $($file.Name)"
 }
