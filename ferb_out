@@ -1,12 +1,31 @@
 Authenticated successfully.
-Upload request failed for 'C:\Users\C1CXF05\Documents\test_files_50\0001.txt': The remote server returned an error: (400) Bad Request.
+Could not get a token the upload gateway accepts. Tried:
+475226c6-020e-4fb2-8a90-7a972cbfc1d4: rejected by upload gateway: The remote server returned an error: (400) Bad Request.
 Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411767c0
 65523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
-At C:\Users\C1CXF05\Documents\JMeter_Auth_Automation\add-Documents.ps1:175 char:9
-+         throw $message
-+         ~~~~~~~~~~~~~~
-    + CategoryInfo          : OperationStopped: (Upload request ...ation failed."}:String) [], RuntimeException
-    + FullyQualifiedErrorId : Upload request failed for 'C:\Users\C1CXF05\Documents\test_files_50\0001.txt': The remote server returned an error: (400) Bad Request 
-   .
+fe053c5f-3692-4f14-aef2-ee34fc081cae: rejected by upload gateway: The remote server returned an error: (400) Bad Request.
+Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411767c0
+65523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
+https://service.powerapps.com: rejected by upload gateway: The remote server returned an error: (400) Bad Request.
+Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411767c0
+65523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
+https://apihub.azure.com: rejected by upload gateway: The remote server returned an error: (400) Bad Request.
+Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411767c0
+65523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
+At C:\Users\C1CXF05\Documents\JMeter_Auth_Automation\add-Documents.ps1:249 char:9
++         throw "Could not get a token the upload gateway accepts. Trie ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Could not get a...ation failed."}:String) [], RuntimeException
+    + FullyQualifiedErrorId : Could not get a token the upload gateway accepts. Tried:
+475226c6-020e-4fb2-8a90-7a972cbfc1d4: rejected by upload gateway: The remote server returned an error: (400) Bad Request.
+    Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411 
+   767c065523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
+fe053c5f-3692-4f14-aef2-ee34fc081cae: rejected by upload gateway: The remote server returned an error: (400) Bad Request.
+    Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411 
+   767c065523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
+https://service.powerapps.com: rejected by upload gateway: The remote server returned an error: (400) Bad Request.
+    Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411 
+   767c065523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
+https://apihub.azure.com: rejected by upload gateway: The remote server returned an error: (400) Bad Request.
     Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411 
    767c065523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
