@@ -33,8 +33,11 @@ param(
 
     [string]$EntityPath = 'cr9da_fsn_screeningses',
 
-    # Logical name of the screening table, used for the note's "regarding" lookup.
-    [string]$EntityLogicalName = 'cr9da_fsn_screenings'
+    # Logical name of the screening table, used to look up the note's "regarding" lookup.
+    [string]$EntityLogicalName = 'cr9da_fsn_screeningses',
+
+    # Skips the metadata lookup if you already know the lookup's navigation property name.
+    [string]$NavigationProperty
 )
 
 # Checks before running script
@@ -147,6 +150,31 @@ $headers = @{
     'OData-Version'    = '4.0'
 }
 
+# The note's "regarding" lookup is named after the relationship's schema name, whose casing
+# for custom tables can't be derived from the logical name, so read it from the metadata.
+if (-not $NavigationProperty) {
+    $metadataUri = $EnvironmentUrl.TrimEnd('/') + "/api/data/v9.0/EntityDefinitions(LogicalName='annotation')/ManyToOneRelationships?`$select=ReferencedEntity,ReferencingAttribute,ReferencingEntityNavigationPropertyName"
+    try {
+        $relationships = (Invoke-RestMethod -Method GET -Uri $metadataUri -Headers $headers -ErrorAction Stop).value
+    }
+    catch {
+        Write-Error "Could not read note relationships: $($_.Exception.Message) $($_.ErrorDetails.Message)"
+        exit 1
+    }
+
+    $match = @($relationships | Where-Object {
+            $_.ReferencedEntity -in @($EntityLogicalName, $EntityPath) -and $_.ReferencingAttribute -eq 'objectid'
+        })
+    if ($match.Count -eq 0) {
+        $available = ($relationships | Where-Object { $_.ReferencingAttribute -eq 'objectid' } |
+            ForEach-Object { $_.ReferencedEntity }) -join ', '
+        Write-Error "Notes are not linked to table '$EntityLogicalName'. Tables notes can attach to: $available. Check -EntityLogicalName, and that Notes are enabled on the screening table."
+        exit 1
+    }
+    $NavigationProperty = $match[0].ReferencingEntityNavigationPropertyName
+}
+Write-Host "Linking notes through lookup '$NavigationProperty'."
+
 $succeeded = 0
 $failed = 0
 
@@ -159,7 +187,7 @@ foreach ($file in $files) {
         filename     = $file.Name
         mimetype     = $mimeType
         documentbody = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file.FullName))
-        "objectid_$EntityLogicalName@odata.bind" = "/$EntityPath($($ScreeningId.ToString()))"
+        "$NavigationProperty@odata.bind" = "/$EntityPath($($ScreeningId.ToString()))"
     }
 
     try {
