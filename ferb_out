@@ -1,7 +1,12 @@
 Authenticated successfully.
 Upload request failed for 'C:\Users\C1CXF05\Documents\test_files_50\0001.txt': The remote server returned an error: (400) Bad Request.
-At C:\Users\C1CXF05\Documents\JMeter_Auth_Automation\add-Documents.ps1:168 char:9
-+         throw "Upload request failed for '$($file.FullName)': $($_.Ex ...
-+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : OperationStopped: (Upload request ...0) Bad Request.:String) [], RuntimeException
+Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411767c0
+65523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
+At C:\Users\C1CXF05\Documents\JMeter_Auth_Automation\add-Documents.ps1:175 char:9
++         throw $message
++         ~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Upload request ...ation failed."}:String) [], RuntimeException
     + FullyQualifiedErrorId : Upload request failed for 'C:\Users\C1CXF05\Documents\test_files_50\0001.txt': The remote server returned an error: (400) Bad Request 
+   .
+    Server response: {"status":400,"source":"https://power-apis-usgov001-public.token.azure-apihub.us:443/tokens/power-apis-usgov001-public/logicflows/c9c926dde411 
+   767c065523d85bcded3e-16a8771901c492b0/exchange","message":"Error from token exchange: Bad authorization token. Token validation failed."}
