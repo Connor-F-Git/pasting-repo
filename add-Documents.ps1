@@ -39,7 +39,13 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$FolderPath,
 
-    [string[]]$UploadResource = @('https://service.powerapps.us', 'https://apihub.azure.us')
+    # PowerApps Service, Azure API Hub (first-party app IDs, then their URL identifiers).
+    [string[]]$UploadResource = @(
+        '475226c6-020e-4fb2-8a90-7a972cbfc1d4',
+        'fe053c5f-3692-4f14-aef2-ee34fc081cae',
+        'https://service.powerapps.com',
+        'https://apihub.azure.com'
+    )
 )
 
 $ErrorActionPreference = 'Stop'
